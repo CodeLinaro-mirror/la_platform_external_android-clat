@@ -38,15 +38,17 @@ struct tun_data;
 //
 // (since there's no jumbogram support in IPv4, IPv6 jumbograms cannot be meaningfully
 // converted to IPv4 anyway, and are thus entirely unsupported)
-//
-// We bump it by one more, since it makes truncation more obvious.
-// ie. if we ever read >= MAXMTU bytes we should discard.
-#define MAXMTU (0xFFFF + 28 + 1)
-#define MAXMRU 65536
-#define PACKETLEN (MAXMRU + sizeof(struct tun_pi))
 
-// logcat_hexdump() maximum binary data length
-#define MAXDUMPLEN PACKETLEN
+#define MAXMTU (0xFFFF + 28)
+#define MAXMRU 65536
+
+// logcat_hexdump() maximum binary data length, this is the maximum packet size
+// plus some extra space for various headers:
+//   struct tun_pi (4 bytes)
+//   struct virtio_net_hdr (10 bytes)
+//   ethernet (14 bytes), potentially including vlan tag (4) or tags (8 or 12)
+// plus some extra just-in-case headroom, because it doesn't hurt.
+#define MAXDUMPLEN (64 + MAXMRU)
 
 #define CLATD_VERSION "1.6"
 
